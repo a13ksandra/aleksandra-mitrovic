@@ -1,0 +1,733 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --pantone-cloud-dancer: #F0EFEA;
+  --bg-main: var(--pantone-cloud-dancer);
+
+  /* --accent is for decoration (borders, outlines, fills).
+     --accent-text is a darker shade of the same purple for text and links,
+     so small text meets WCAG AA contrast (5.8:1 on the background). */
+  --accent: #A767A2;
+  --accent-text: #85457F;
+
+  /* Darkened from #B3ABAC so the light hover text stays readable (4.9:1). */
+  --hover-bg: #645C5D;
+
+  --text-dark: #2C2B2B;
+  --text-light: #E0E0E0;
+}
+
+html {
+  overflow-x: hidden;
+}
+
+html.no-scroll {
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Poppins', Helvetica, sans-serif;
+  background-color: var(--bg-main);
+  color: #000;
+  overflow-x: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Solid strip behind the fixed logo so rows scrolling underneath don't collide with it */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 80px; /* stops at the About panel */
+  height: 74px;
+  background: var(--bg-main);
+  z-index: 999;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--text-dark);
+  outline-offset: 3px;
+}
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 20px;
+  z-index: 3000;
+  background: var(--text-dark);
+  color: var(--bg-main);
+  padding: 10px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+/* ---------- INFO PANEL ---------- */
+.info {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 80px;
+  border-left: 2px solid var(--accent);
+  background-color: var(--bg-main);
+  z-index: 1000;
+}
+
+#info-toggle {
+  width: 100%;
+  height: 60px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  border: none;
+  background-color: var(--bg-main);
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+#info-toggle:hover,
+#info-toggle:active {
+  color: var(--accent-text);
+}
+
+.info-content {
+  display: none;
+  padding: 30px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+
+.info.open {
+  width: 500px;
+  max-width: 100vw;
+}
+
+.info.open .info-content {
+  display: block;
+}
+
+.info-content p + p {
+  margin-top: 1em;
+}
+
+.info-links {
+  list-style: none;
+  margin: 1em 0 0;
+}
+
+.info-content .email-line {
+  margin: 1.5em 0 0.75em;
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.panel-btn {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.4rem;
+  text-align: center;
+  text-decoration: none;
+  background-color: var(--text-light);
+  color: var(--text-dark);
+  padding: 12px 20px;
+  border: none;
+  border-radius: 4px;
+  width: 100%;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+}
+
+.panel-btn:hover {
+  background: var(--accent-text);
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* ---------- FLOATING LOGO ---------- */
+.floating-logo {
+  position: fixed;
+  top: 10px;
+  left: 40px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  font-size: 2.5rem;
+  color: var(--text-dark);
+  text-decoration: none;
+  z-index: 1000;
+  transition: color 0.3s ease, transform 0.3s ease, -webkit-text-stroke 0.3s ease;
+}
+
+.floating-logo:hover {
+  color: #fff;
+  -webkit-text-stroke: 2px var(--accent);
+  transform: scale(1.05);
+}
+
+/* ---------- PLAYLIST ---------- */
+.playlist {
+  padding: 2px;
+  /* leave room for the 80px info panel */
+  max-width: calc(100% - 80px);
+}
+
+h1,
+h2,
+.track-btn .title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.track-heading {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.type,
+.year,
+.project-content p {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  color: var(--text-dark);
+  opacity: 0.8;
+}
+
+.project-content .role {
+  font-weight: 600;
+  margin-top: 1rem;
+  display: block;
+}
+
+ul {
+  list-style: none;
+  margin-top: 80px;
+}
+
+.track-item {
+  position: relative; /* anchor for the floating project panel */
+}
+
+.track-btn {
+  display: grid;
+  grid-template-columns: 32px 1fr 180px 90px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: none;
+  border-bottom: 3px solid var(--accent);
+  background-color: var(--bg-main);
+  font-size: 2rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 15px 20px;
+  transition: color 0.3s ease, border-radius 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  scroll-margin-top: 80px;
+}
+
+/* the outline must sit inside the button, which clips overflow */
+.track-btn:focus-visible {
+  outline-offset: -5px;
+}
+
+/* keep every cell above the hover sweep */
+.track-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+.play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 1.2rem;
+  transition: transform 0.3s ease;
+}
+
+.year {
+  font-size: 0.9rem;
+  text-align: right;
+  opacity: 0.75;
+}
+
+.type {
+  font-size: 0.9rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+  display: flex;
+  align-items: center;
+}
+
+.track-btn::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0%;
+  height: 100%;
+  background: var(--hover-bg);
+  z-index: 0;
+  transition: width 0.3s ease;
+}
+
+/* Open state: the arrow turns down and the title picks up the accent */
+.track-btn[aria-expanded="true"] .play {
+  transform: rotate(90deg);
+}
+
+.track-btn[aria-expanded="true"] .title {
+  color: var(--accent-text);
+}
+
+/* Hover only on devices that really hover, so taps don't leave a stuck state */
+@media (hover: hover) {
+  .track-btn:hover::before {
+    width: 100%;
+  }
+
+  .track-btn:hover {
+    color: var(--text-light);
+    border-radius: 4px;
+  }
+
+  .track-btn:hover .play {
+    transform: scale(1.2);
+  }
+
+  .track-btn[aria-expanded="true"]:hover .play {
+    transform: rotate(90deg) scale(1.2);
+  }
+
+  .track-btn:hover .title {
+    color: var(--text-light);
+    -webkit-text-stroke: 2px var(--accent);
+    text-stroke: 2px var(--accent);
+  }
+
+  .track-btn:hover .type,
+  .track-btn:hover .year {
+    color: var(--text-light);
+    opacity: 0.9;
+  }
+}
+
+/* ---------- PROJECT PANEL ---------- */
+.project-content {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 24px;
+
+  max-height: 0;
+  overflow: hidden;
+  padding: 0 20px;
+
+  /* hidden panels must not be reachable by keyboard or screen reader */
+  visibility: hidden;
+
+  background: var(--bg-main);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.4) inset;
+
+  transition:
+    max-height 0.4s ease,
+    padding 0.4s ease,
+    transform 0.35s cubic-bezier(.2, .7, .2, 1),
+    visibility 0s linear 0.4s;
+
+  z-index: 10;
+}
+
+.project-content.active {
+  max-height: 3000px;
+  padding: 20px;
+  transform: translateY(8px);
+  visibility: visible;
+  transition:
+    max-height 0.4s ease,
+    padding 0.4s ease,
+    transform 0.35s cubic-bezier(.2, .7, .2, 1),
+    visibility 0s;
+}
+
+.project-content .description {
+  grid-column: 1 / span 8;
+  max-width: 65ch;
+  line-height: 1.65;
+}
+
+.project-content .media {
+  grid-column: 9 / 13;
+}
+
+/* panels with a video/player AND a photo stack: text spans both rows */
+.project-content--stacked .description {
+  grid-row: 1 / span 2;
+}
+
+.text-full {
+  display: none;
+}
+
+.description.expanded .text-full {
+  display: inline;
+}
+
+.read-more-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 0.25rem;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent-text);
+  cursor: pointer;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.read-more-btn:hover {
+  opacity: 0.75;
+}
+
+.project-link {
+  display: block;
+  width: fit-content;
+  margin-top: 0.25rem;
+  padding: 8px 0;
+}
+
+/* ---------- IMAGES ---------- */
+.image-stack {
+  grid-column: 9 / 13;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.project-content img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.img-btn img {
+  transition: transform 0.2s ease;
+}
+
+@media (hover: hover) {
+  .img-btn:hover img {
+    transform: scale(1.02);
+  }
+}
+
+/* ---------- EMBEDS ---------- */
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* 16:9 */
+  height: 0;
+  margin: 20px 0;
+}
+
+.video-wrapper iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 6px;
+}
+
+.soundcloud {
+  grid-column: 9 / 13;
+  width: 100%;
+  height: 166px;
+  border: 0;
+  border-radius: 6px;
+  margin: 20px 0;
+}
+
+.soundcloud--playlist {
+  height: 450px;
+}
+
+/* ---------- LIGHTBOX ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  z-index: 2000;
+}
+
+.lightbox.open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+.lightbox img {
+  max-width: 85vw;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  cursor: zoom-out;
+}
+
+.lightbox-btn {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(240, 239, 234, 0.92);
+  color: var(--text-dark);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox-btn:hover {
+  background: #fff;
+}
+
+.lightbox-btn:focus-visible {
+  outline-color: #fff;
+}
+
+.lightbox-close { top: 20px; right: 20px; }
+.lightbox-prev  { left: 20px;  top: 50%; transform: translateY(-50%); }
+.lightbox-next  { right: 20px; top: 50%; transform: translateY(-50%); }
+
+.lightbox-btn[hidden] {
+  display: none;
+}
+
+/* Full title / type / year shown once a row is opened on mobile */
+.project-meta {
+  display: none;
+}
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 768px) {
+
+  .playlist {
+    padding: 40px 20px 80px; /* bottom room for the fixed About bar */
+    max-width: 100%;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .track-btn {
+    grid-template-columns: 26px 1fr 56px;
+    align-items: center;
+    column-gap: 12px;
+    padding: 0 14px;
+    height: 58px;
+  }
+
+  .track-btn .play {
+    font-size: 0.9rem;
+  }
+
+  .track-btn .title {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .track-btn .type {
+    display: none;
+  }
+
+  .track-btn .year {
+    font-size: 0.8rem;
+    text-align: right;
+  }
+
+  .track-btn:active {
+    background: var(--text-light);
+  }
+
+  .info {
+    width: 100%;
+    height: 50px;
+    bottom: 0;
+    top: auto;
+    border-left: none;
+    border-top: 2px solid var(--accent);
+  }
+
+  .info.open {
+    height: 60vh;
+    width: 100%;
+  }
+
+  #info-toggle {
+    height: 50px;
+  }
+
+  .info-content {
+    padding: 20px 20px 32px;
+    max-height: calc(60vh - 50px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .info-content .panel-btn {
+    margin-top: 12px;
+  }
+
+  .project-content {
+    position: relative;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .project-content.active {
+    transform: none;
+  }
+
+  .project-content .description,
+  .project-content .media,
+  .image-stack,
+  .soundcloud {
+    grid-column: 1 / -1;
+    max-width: 100%;
+  }
+
+  .project-content--stacked .description {
+    grid-row: auto;
+  }
+
+  body::before {
+    right: 0;
+    height: 72px;
+  }
+
+  .floating-logo {
+    top: 20px;
+    left: 20px;
+    font-size: 2rem;
+  }
+
+  .project-meta {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .project-meta .project-meta-title {
+    display: block;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .project-meta .project-meta-sub {
+    display: block;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.75;
+  }
+
+  .lightbox img {
+    max-width: 94vw;
+  }
+
+  .lightbox-prev { left: 8px; }
+  .lightbox-next { right: 8px; }
+  .lightbox-close { top: 12px; right: 12px; }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .floating-logo:hover,
+  .panel-btn:hover,
+  .img-btn:hover img,
+  .track-btn:hover .play {
+    transform: none;
+  }
+}
